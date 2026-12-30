@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { REGIONS, computeChart, type BirthInput } from "@/lib/saju/calc";
+import { REGIONS, computeChart, koreanClockShift, type BirthInput } from "@/lib/saju/calc";
 import { STEM_KO, BRANCH_KO } from "@/lib/saju/constants";
 import type { Profile } from "@/lib/store";
 import { Sheet } from "./Sheet";
@@ -168,6 +168,7 @@ export function StepFields({ step, draft, set }: { step: Step; draft: Draft; set
       );
     case "time": {
       const mode = b.timeMode ?? (b.hour === null ? undefined : "exact");
+      const shift = Math.round(koreanClockShift(b));
       const fallback = mode === "unknown" ? -1 : mode === "sijin" ? SIJIN.findIndex((x) => x.h === b.hour) : Number.NaN; // 아직 안 고름
       return (
         <div style={{ display: "grid", gap: 16 }}>
@@ -208,6 +209,11 @@ export function StepFields({ step, draft, set }: { step: Step; draft: Draft; set
               }}
               options={[{ v: -1, l: "모름 (시주 없이 계산)" }, ...SIJIN.map((sj, i) => ({ v: i, l: `${sj.range} · ${sj.name}` }))]}
             />
+            {shift !== 0 && (
+              <span className="meta">
+                한국에서 태어났다면 이때 시계는 지금보다 {Math.abs(shift)}분 {shift > 0 ? "빨랐어요" : "느렸어요"}. 시계로 본 시각은 위에 직접 입력하면 자동으로 맞춰져요.
+              </span>
+            )}
           </div>
         </div>
       );
@@ -251,7 +257,7 @@ export function StepFields({ step, draft, set }: { step: Step; draft: Draft; set
             ))}
           </div>
           <p className="meta" style={{ margin: 0 }}>
-            지금 버전의 하루 운세는 성별과 관계없이 같아요. 대운(10년 흐름) 기능이 생기면 방향 계산에 쓰여요.
+            하루 운세는 성별과 관계없이 같아요. 전통 계산법에서 대운(10년 흐름)이 흐르는 방향을 정할 때만 써요.
           </p>
         </div>
       );
@@ -271,7 +277,7 @@ export const STEP_COPY: Record<Step, { title: string; sub: string }> = {
   date: { title: "생년월일", sub: "숫자 8자리로 입력하세요" },
   time: { title: "태어난 시간", sub: "정확한 시각을 알면 입력하고, 모르면 시간대를 골라 주세요" },
   place: { title: "태어난 지역", sub: "가장 가까운 도시를 고르세요" },
-  more: { title: "성별 (선택)", sub: "지금은 운세 결과에 영향이 없어요" },
+  more: { title: "성별 (선택)", sub: "대운(10년 흐름)을 볼 때만 써요" },
 };
 
 
@@ -284,7 +290,7 @@ function RegionPicker({ value, onChange }: { value: string; onChange: (id: strin
   const list = useMemo(() => {
     const t = q.trim();
     const pinned = REGIONS.filter((r) => r.id === "unknown" || r.id === "abroad");
-    const cities = REGIONS.filter((r) => r.id !== "unknown" && r.id !== "abroad" && (!t || r.name.includes(t))).sort(
+    const cities = REGIONS.filter((r) => r.id !== "unknown" && r.id !== "abroad" && (!t || r.name.includes(t) || r.country?.includes(t))).sort(
       (a, b) => Number(b.name.startsWith(t)) - Number(a.name.startsWith(t)),
     );
     return t ? [...cities, ...pinned.filter((r) => r.name.includes(t))] : [...pinned, ...cities];
@@ -353,8 +359,9 @@ function RegionPicker({ value, onChange }: { value: string; onChange: (id: strin
                 onMouseEnter={() => setHi(i)}
               >
                 {r.name}
+                {r.country && <small>{r.country}</small>}
                 {r.id === "unknown" && <small>한반도 중부 기준</small>}
-                {r.id === "abroad" && <small>표준시 직접 선택</small>}
+                {r.id === "abroad" && <small>시차 직접 선택</small>}
               </li>
             ))}
           </motion.ul>
@@ -365,7 +372,7 @@ function RegionPicker({ value, onChange }: { value: string; onChange: (id: strin
 }
 
 /** 기본 드롭다운 대신 바텀시트 그리드로 고르는 선택 필드 */
-function Picker<T extends number>({
+export function Picker<T extends number>({
   label,
   value,
   options,

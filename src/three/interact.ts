@@ -14,9 +14,12 @@ export interface Touch3D {
   /** 탭 위치 -1..1 */
   tapX: number;
   tapY: number;
+  /** 손가락의 지금 위치 -1..1 */
+  px: number;
+  py: number;
 }
 
-export const newTouch = (): Touch3D => ({ yaw: 0, pitch: 0, vel: 0, dragging: false, tapAt: -1e9, taps: 0, tapX: 0, tapY: 0 });
+export const newTouch = (): Touch3D => ({ yaw: 0, pitch: 0, vel: 0, dragging: false, tapAt: -1e9, taps: 0, tapX: 0, tapY: 0, px: 0, py: 0 });
 
 /** frameloop=demand일 때 상호작용 뒤 잠깐 렌더를 이어 준다 */
 export function kick(ms = 1600) {
@@ -62,6 +65,9 @@ export function useTouch3D(onTap?: () => void, enabled = true) {
         if (horizontal) el.setPointerCapture(id);
       }
       if (moved && horizontal) {
+        const r = el.getBoundingClientRect();
+        t.current.px = ((e.clientX - r.left) / r.width) * 2 - 1;
+        t.current.py = -(((e.clientY - r.top) / r.height) * 2 - 1);
         const now = performance.now();
         const step = (e.clientX - lx) / el.clientWidth;
         t.current.yaw += step * Math.PI * 1.6;
@@ -83,15 +89,17 @@ export function useTouch3D(onTap?: () => void, enabled = true) {
         tapRef.current?.();
       }
       id = -1;
-      kick(1800);
+      kick(3200);
     };
     const key = (e: KeyboardEvent) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         t.current.tapAt = performance.now();
         t.current.taps++;
+        t.current.tapX = 0;
+        t.current.tapY = 0;
         tapRef.current?.();
-        kick(1800);
+        kick(3200);
       }
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         t.current.vel = e.key === "ArrowLeft" ? -0.12 : 0.12;

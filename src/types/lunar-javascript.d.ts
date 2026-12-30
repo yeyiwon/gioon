@@ -6,6 +6,9 @@ declare module "lunar-javascript" {
     getYear(): number;
     getMonth(): number;
     getDay(): number;
+    getHour(): number;
+    getMinute(): number;
+    getSecond(): number;
     getLunar(): Lunar;
     toYmd(): string;
     toYmdHms(): string;
@@ -30,7 +33,7 @@ declare module "lunar-javascript" {
     getEightChar(): EightChar;
     getDayInGanZhi(): string;
     getMonthInGanZhiExact(): string;
-    getYearInGanZhiByLiChun(): string;
+    getYearInGanZhiExact(): string;
     getPrevJie(): JieQi;
     getNextJie(): JieQi;
   }

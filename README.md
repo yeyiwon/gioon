@@ -17,17 +17,24 @@ npm run build
 
 | 경로 | 역할 |
 | --- | --- |
-| `src/lib/saju/` | 만세력 계산(lunar-javascript), 표준시·서머타임·경도 보정, 오행 분석 |
-| `src/lib/fortune/` | 일진 기반 하루 운세, 점수 근거, 행운 컬러·아이템 (날짜+프로필로 결정적) |
-| `src/lib/store.ts` | localStorage 저장 (프로필·기록·설정) |
+| `src/lib/saju/` | 네 기둥(`calc.ts`), 십이운성·공망·합충형파해·대운·세운·월운(`detail.ts`), 오행 분석, 신살. 기준은 [docs/CALCULATION.md](docs/CALCULATION.md) |
+| `src/lib/fortune/` | 일진 기반 하루 운세와 근거, 행운 컬러·아이템 (날짜+프로필로 결정적), 일·주·월·연 8개 분야 흐름(`flow.ts`), 궁합(`compat.ts`) |
+| `src/lib/cards.ts`, `cardDraw.ts` | 공유 카드 8장의 글과 그림(canvas). 이름은 사용자가 켤 때만 |
+| `src/lib/consult.ts` | 상담. 질문을 규칙으로 읽어 계산 결과로만 답한다. 외부 호출 없음 |
+| `src/lib/life.ts`, `src/lib/insight.ts`, `src/lib/ziwei/` | 인생 타임라인, 영역별 분석, 자미두수 명반 |
+| `src/lib/store.ts` | localStorage 저장 (프로필·인물·사건·기록·설정) |
 | `src/lib/weather.ts` | 오늘 날씨 (Open-Meteo, 키 불필요). 기본 서울, '내 위치'는 좌표를 약 1km 단위로 반올림해 기기에만 저장 |
 | `src/three/` | 단일 WebGL 캔버스(drei View 공유), 오행 마스코트, 양말·선물 상자 |
-| `src/components/` | 화면(오늘·사주·달력·수집함·설정), 온보딩, 바텀시트 |
+| `src/components/` | 화면(오늘, 명반, 인연, 흐름, 나와 그 안의 수집함·설정), 온보딩, 바텀시트. 디자인 규칙은 `docs/DESIGN.md` |
 
 ## 알려진 한계
 
-- 음력은 중국 기준 음력표로 변환 (한국 음력과 드물게 하루 차이)
-- 1948–51·1955–60년 서머타임, 해외 현지 서머타임, 균시차 미반영
-- 대운·세운 미구현
+- 균시차(진태양시) 미반영, 음력 입력은 2050년까지
+- 목록에 없는 해외 도시는 직접 고른 시차와 표준 자오선으로 계산
+- 자미두수 잡성과 해석 문장은 독립 자료와 대조하지 않음
+
+## 테스트 자료 원칙
+
+실제 사용자·지인의 이름과 출생 정보는 코드, 테스트, 문서, 로그에 넣지 않는다. 필요한 인물은 `src/lib/fictional.ts`의 `fictionalPerson(번호)`로 만든다.
 
 운세는 전통 명리학에 따른 상징적 해석이며 확률적 예측이 아닙니다.

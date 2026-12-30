@@ -54,23 +54,6 @@ export function star(outer = 0.6, inner = 0.3, depth = 0.18) {
   return g;
 }
 
-/** 부드러운 원형 스프라이트 (입자용) */
-let dotTex: THREE.CanvasTexture | null = null;
-export function softDot() {
-  if (dotTex) return dotTex;
-  const c = document.createElement("canvas");
-  c.width = c.height = 64;
-  const x = c.getContext("2d")!;
-  const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, "rgba(255,255,255,1)");
-  gr.addColorStop(0.35, "rgba(255,255,255,0.55)");
-  gr.addColorStop(1, "rgba(255,255,255,0)");
-  x.fillStyle = gr;
-  x.fillRect(0, 0, 64, 64);
-  dotTex = new THREE.CanvasTexture(c);
-  return dotTex;
-}
-
 /** 네 갈래 반짝임 */
 let sparkTex: THREE.CanvasTexture | null = null;
 export function sparkleTexture() {

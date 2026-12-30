@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import * as THREE from "three";
-import { softDot, sparkleTexture } from "./geo";
+import { sparkleTexture } from "./geo";
 import { squash, type Touch3D } from "./interact";
 
 export interface Quality {
@@ -14,15 +14,34 @@ export interface Quality {
 export const QualityCtx = createContext<Quality>({ motion: "full", tier: "high" });
 export const useQuality = () => useContext(QualityCtx);
 
+/** 정령의 조명 상자: 큰 천장 소프트박스, 왼쪽의 긴 창, 오른쪽의 좁은 띠, 물에서 올라오는 빛 */
+function softboxes() {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#aeb4c4");
+  const panel = (w: number, h: number, power: number, at: [number, number, number]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide }));
+    m.position.set(...at);
+    m.lookAt(0, 0, 0);
+    scene.add(m);
+  };
+  panel(5, 3.4, 5.5, [0.6, 6, 2.2]);
+  panel(1.7, 4.6, 6.5, [-5, 2.6, 3.4]);
+  panel(0.7, 5, 4.5, [5.4, 1.6, 1.4]);
+  panel(9, 9, 1.5, [0, -5, 0]);
+  return scene;
+}
+
 /**
- * 반사용 환경맵. View마다 큐브 카메라를 돌리지 않고, 앱 전체에서 한 번만 PMREM으로 구워 공유한다.
+ * 반사용 환경맵. View마다 큐브 카메라를 돌리지 않고, 캔버스마다 한 번만 PMREM으로 구워 공유한다.
+ * 정령이 있는 장면은 소프트박스, 양말 상자는 원래 쓰던 방 조명을 쓴다
  */
+export const StudioCtx = createContext(false);
 const envCache = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
-function getEnvTex(gl: THREE.WebGLRenderer) {
+function getEnvTex(gl: THREE.WebGLRenderer, studio: boolean) {
   let t = envCache.get(gl);
   if (!t) {
     const pm = new THREE.PMREMGenerator(gl);
-    t = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    t = pm.fromScene(studio ? softboxes() : new RoomEnvironment(), studio ? 0.015 : 0.04).texture;
     pm.dispose();
     envCache.set(gl, t);
   }
@@ -31,7 +50,8 @@ function getEnvTex(gl: THREE.WebGLRenderer) {
 /** 금속·유리처럼 반사가 중요한 재질은 이 텍스처를 envMap으로 직접 받아 강도를 따로 조절한다 */
 export function useEnvTex() {
   const gl = useThree((s) => s.gl);
-  return useMemo(() => getEnvTex(gl), [gl]);
+  const studio = useContext(StudioCtx);
+  return useMemo(() => getEnvTex(gl, studio), [gl, studio]);
 }
 function StudioEnv() {
   const scene = useThree((s) => s.scene);
@@ -154,60 +174,6 @@ export function Burst({ touch, color = "#fff3d6", count = 18, y = 0.2 }: { touch
   </instancedMesh>;
 }
 
-/**
- * 첫 진입 연출: 흩어진 빛 입자가 가운데로 모여든다.
- * start: performance.now() 기준 시작 시각
- */
-export function Gather({ start, color, count = 260, duration = 1.3 }: { start: RefObject<number>; color: string; count?: number; duration?: number }) {
-  const pts = useRef<THREE.Points>(null);
-  const { from, geo } = useMemo(() => {
-    const from = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const r = 1.6 + Math.random() * 1.6;
-      const a = Math.random() * Math.PI * 2;
-      const b = (Math.random() - 0.3) * Math.PI * 0.7;
-      from[i * 3] = Math.cos(a) * Math.cos(b) * r;
-      from[i * 3 + 1] = Math.sin(b) * r + 0.2;
-      from[i * 3 + 2] = Math.sin(a) * Math.cos(b) * r;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(from.slice(), 3));
-    return { from, geo };
-  }, [count]);
-  const mat = useMemo(
-    () =>
-      new THREE.PointsMaterial({
-        size: 0.07,
-        map: softDot(),
-        color,
-        transparent: true,
-        depthWrite: false,
-      }),
-    [color],
-  );
-  useFrame(() => {
-    if (!pts.current) return;
-    const k = start.current <= 0 ? 9 : (performance.now() - start.current) / 1000 / duration;
-    pts.current.visible = k < 1.15;
-    if (k >= 1.15) return;
-    const p = geo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < count; i++) {
-      const delay = (i % 17) / 17 * 0.25;
-      const e = Math.min(Math.max((k - delay) / (1 - 0.25), 0), 1);
-      const ease = 1 - Math.pow(1 - e, 3);
-      const swirl = (1 - ease) * 1.2;
-      const fx = from[i * 3], fz = from[i * 3 + 2];
-      const x = fx * Math.cos(swirl) - fz * Math.sin(swirl);
-      const z = fx * Math.sin(swirl) + fz * Math.cos(swirl);
-      p.setXYZ(i, x * (1 - ease), from[i * 3 + 1] * (1 - ease) + 0.1 * ease, z * (1 - ease));
-    }
-    p.needsUpdate = true;
-    mat.opacity = k < 0.85 ? 1 : Math.max(0, 1 - (k - 0.85) / 0.3);
-    mat.size = 0.07 * (1 - Math.max(0, k - 0.7));
-  });
-  return <points ref={pts} geometry={geo} material={mat} />;
-}
-
 /** 등장 스케일 (start 이후 0→1, 살짝 오버슈트) */
 export function useAppear(start: RefObject<number>, delay = 0.9, dur = 0.7) {
   return () => {
@@ -223,16 +189,25 @@ export function useAppear(start: RefObject<number>, delay = 0.9, dur = 0.7) {
 }
 
 
+/** 캔버스가 자리보다 위로 더 큰 만큼(px). 구도는 원래 자리를 기준으로 잡는다 */
+export const OverCtx = createContext(0);
+
 /** 세로로 좁은 화면에서도 물체가 잘리지 않게 카메라를 뒤로 뺀다 */
 export function FitCamera({ base = 3.6, y = 0.55, target = 1.15, lookY = -0.05 }: { base?: number; y?: number; target?: number; lookY?: number }) {
   const { camera, size } = useThree();
+  const over = useContext(OverCtx);
   useEffect(() => {
-    const aspect = size.width / Math.max(size.height, 1);
+    const h = Math.max(size.height - over, 1);
+    const aspect = size.width / h;
     const k = Math.max(1, target / aspect);
     camera.position.set(0, y * k, base * k);
     camera.lookAt(0, lookY, 0);
-    camera.updateProjectionMatrix();
-  }, [camera, size.width, size.height, base, y, target, lookY]);
+    if (over && camera instanceof THREE.PerspectiveCamera) {
+      // 비율은 여기서만 정한다. R3F가 캔버스 전체 비율로 되돌리면 정령이 옆으로 늘어난다
+      Object.assign(camera, { manual: true, aspect });
+      camera.setViewOffset(size.width, h, 0, -over, size.width, size.height);
+    } else camera.updateProjectionMatrix();
+  }, [camera, size.width, size.height, over, base, y, target, lookY]);
   return null;
 }
 

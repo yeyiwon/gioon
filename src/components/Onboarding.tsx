@@ -39,11 +39,11 @@ export default function Onboarding() {
           <motion.div className="onb-intro-text" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
             <p className="onb-brand">GIOON</p>
             <h1 className="onb-h1">
-              오늘의 운세와
+              매일 아침,
               <br />
-              행운의 양말 색, 매일 아침
+              오늘 필요한 기운
             </h1>
-            <p className="secondary onb-lead">생년월일시로 사주를 계산해서 오늘 필요한 오행, 행운 색, 할 일과 조심할 일을 알려 줘요.</p>
+            <p className="secondary onb-lead">생년월일시로 사주를 풀어 그날의 정령과 행운색, 하면 좋은 일과 조심할 일을 보여 줘요.</p>
           </motion.div>
           <div className="onb-actions">
             <button className="btn btn-primary" style={{ width: "100%" }} onClick={next}>
@@ -111,18 +111,18 @@ export default function Onboarding() {
 const css = `
 .onb { min-height: 100dvh; display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; padding: calc(var(--safe-t) + 8px) var(--gutter) calc(var(--safe-b) + 16px); }
 .onb-intro { flex: 1; display: flex; flex-direction: column; }
-.onb-stage { position: relative; height: 48svh; min-height: 240px; max-height: 440px; margin: 8px calc(var(--gutter) * -1) 0; background: radial-gradient(120% 80% at 50% 100%, #f1f3f8 0%, #fff 70%); }
+.onb-stage { position: relative; flex: 1 1 260px; min-height: 240px; max-height: 460px; margin: 8px calc(var(--gutter) * -1) 0; }
 .onb-3d { inset: 0; }
-.onb-intro-text { margin-top: auto; padding-top: 12px; }
+.onb-intro-text { padding-top: 12px; }
 .onb-brand { margin: 0; font-size: 14px; font-weight: 900; letter-spacing: 0.08em; color: var(--ink-3); }
-.onb-h1 { font-size: clamp(28px, 8.2vw, 36px); font-weight: 800; line-height: 1.2; letter-spacing: -0.04em; margin: 6px 0 12px; }
+.onb-h1 { font-size: clamp(32px, 10vw, 46px); font-weight: 800; line-height: 1.14; letter-spacing: -0.06em; margin: 6px 0 12px; }
 .onb-lead { margin: 0; font-size: 15px; }
 .onb-actions { margin-top: 24px; }
 .onb-step { flex: 1; display: flex; flex-direction: column; }
 .onb-top { display: flex; align-items: center; gap: 12px; min-height: 52px; }
 .onb-progress { flex: 1; display: flex; gap: 6px; }
 .onb-progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-2); transition: background-color 300ms var(--ease); }
-.onb-progress span[data-on="true"] { background: var(--ink); }
+.onb-progress span[data-on="true"] { background: var(--cobalt); }
 .onb-body { margin-top: 32px; }
 .onb-q { font-size: clamp(26px, 7.4vw, 30px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.25; margin: 0 0 6px; }
 .onb-err { color: #e0245e; font-size: 13px; font-weight: 600; margin: 12px 0 0; }

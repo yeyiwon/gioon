@@ -98,7 +98,8 @@ describe("오늘의 운세", () => {
       const f = computeDaily(c, "p1", t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), a);
       seen.add(f.need);
       pillars.add(f.pillarKo);
-      expect(f.scores.every((s) => s.level >= 1 && s.level <= 5)).toBe(true);
+      expect(f).not.toHaveProperty("total"); // 근거 없는 점수는 만들지 않는다
+      expect(f).not.toHaveProperty("scores");
     }
     expect(pillars.size).toBe(60);
     expect(seen.size).toBeGreaterThanOrEqual(3);
@@ -117,8 +118,7 @@ describe("궁합", () => {
   it("같은 입력이면 같은 결과, 점수는 범위 안", () => {
     const x = compatibility(a, analyze(a), b, analyze(b), "friend");
     expect(x).toEqual(compatibility(a, analyze(a), b, analyze(b), "friend"));
-    expect(x.score).toBeGreaterThanOrEqual(30);
-    expect(x.score).toBeLessThanOrEqual(97);
+    expect(x).not.toHaveProperty("score"); // 근거 없는 점수는 만들지 않는다
     expect(x.synergy.length).toBeGreaterThan(0);
     expect(x.caution.length).toBeGreaterThan(0);
   });
@@ -131,7 +131,7 @@ describe("궁합", () => {
       if (c.day.stem === "癸") other = c;
     }
     const x = compatibility(me, analyze(me), other!, analyze(other!), "partner");
-    expect(x.basis).toContain("일간 천간합");
+    expect(x.synergy.map((l) => l.basis)).toContain("일간 천간합");
   });
 });
 

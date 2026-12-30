@@ -6,11 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run --testTimeout 60000"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "iztro": "^2.7.1",
+    "korean-lunar-calendar": "^0.4.0",
     "lunar-javascript": "^1.7.8",
     "motion": "^14.14.0",
     "next": "16.4.6",
@@ -19,11 +22,14 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@orrery/core": "^0.6.0",
     "@types/node": "^22.20.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "astronomy-engine": "^2.1.19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "manseryeok": "^2.0.0",
     "typescript": "^5",
     "vitest": "^5.1.1"
   }

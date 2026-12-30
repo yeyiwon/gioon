@@ -88,15 +88,12 @@ export interface DailyFortune {
   keyword: string;
   headline: string;
   flow: string;
-  /** 35~98. 십신·합충·희용 기운으로 계산한 하루 지수 (확률 아님) */
-  total: number;
-  /** 점수 산출 근거 */
+  /** 오늘의 말이 나온 근거. 점수나 확률은 만들지 않는다 */
   basis: { label: string; effect: string }[];
   /** 오늘 일진이 내 천을귀인 자리 */
   guiin: boolean;
   colors: LuckyColor[];
   detail: string[];
-  scores: { key: "love" | "money" | "work" | "people"; label: string; level: number; note: string }[];
   dos: string[];
   donts: string[];
   items: {
@@ -140,13 +137,6 @@ const ELEMENT_DONT: Record<Element, string> = {
   earth: "계획 없이 하루 보내기",
   metal: "여러 일 동시에 벌이기",
   water: "밤늦게까지 무리하기",
-};
-
-const SCORE_NOTE: Record<"love" | "money" | "work" | "people", string[]> = {
-  love: ["연락은 내일로 미루기", "가벼운 안부 정도가 좋아요", "대화가 무난한 날", "먼저 연락해 보기", "약속 잡기 좋은 날"],
-  money: ["큰 지출 피하기", "충동구매 주의", "계획대로만 쓰기", "작은 이득이 있는 날", "재테크 점검하기 좋은 날"],
-  work: ["마감 위주로 처리", "한 가지에만 집중", "평소 페이스 유지", "진도가 잘 나가는 날", "성과 보고하기 좋은 날"],
-  people: ["혼자 있는 시간 확보", "말실수 주의", "무난하게 어울리는 날", "도움 주고받기 좋은 날", "새로운 사람 만나기 좋은 날"],
 };
 
 function todayElements(p: Pillar) {
@@ -235,40 +225,11 @@ export function computeDaily(chart: Chart, profileKey: string, y: number, m: num
     `오늘은 ${pillarKo}(${p.stem}${p.branch})일, ${tA === tB ? `${tA}의 기운이 짙은` : `${josa(tA, "과", "와")} ${tB}의 기운이 흐르는`} 날이에요. ` +
     `${josa(ELEMENT_INFO[need].short, "은", "는")} 지금 나에게 ${reasonParts.slice(0, 2).join(", 그리고 ")}이에요.`;
 
-  // ── 분야별 흐름 ──
-  const base = { love: 3, money: 3, work: 3, people: 3 };
-  const bump: Record<string, Partial<typeof base>> = {
-    비견: { people: 1, money: -0.5 },
-    겁재: { people: 0.5, money: -1 },
-    식신: { love: 1, work: 0.5 },
-    상관: { love: 0.5, work: 0.5, people: -0.5 },
-    편재: { money: 1, love: 0.5 },
-    정재: { money: 1, work: 0.5 },
-    편관: { work: 1, people: -0.5 },
-    정관: { work: 1, people: 0.5 },
-    편인: { work: 0.5, money: -0.5 },
-    정인: { work: 1, people: 0.5 },
-  };
-  for (const [k, v] of Object.entries(bump[tg])) base[k as keyof typeof base] += v as number;
   const fav = a.favorable[todayMain];
-  const tone = fav >= 2 ? 0.5 : fav < 0 ? -0.5 : 0;
-  if (harmony.length) {
-    base.love += 0.5;
-    base.people += 0.5;
-  }
-  if (clash.includes("나 자신(일지)")) {
-    base.love -= 1;
-    base.work -= 0.5;
-  } else if (clash.length) base.people -= 0.5;
-  const labels = { love: "연애", money: "금전", work: "일·공부", people: "대인관계" } as const;
-  const scores = (Object.keys(labels) as (keyof typeof labels)[]).map((key) => {
-    const level = Math.max(1, Math.min(5, Math.round(base[key] + tone + (rng() - 0.5) * 0.8)));
-    return { key, label: labels[key], level, note: SCORE_NOTE[key][level - 1] };
-  });
+  // 예전 분야별 점수가 쓰던 난수 4개. 건너뛰어야 이미 모은 색·양말과 지난 달력이 바뀌지 않는다
+  for (let i = 0; i < 4; i++) rng();
 
-  const avg = scores.reduce((x, y) => x + y.level, 0) / scores.length;
   const guiin = isCheoneulDay(dayStem, p.branch);
-  const total = Math.max(35, Math.min(98, Math.round(30 + avg * 13 + tone * 8 + (harmony.length ? 3 : 0) - (clash.length ? 3 : 0) + (guiin ? 4 : 0))));
 
   const detail: string[] = [
     `오늘의 천간 ${p.stem}(${STEM_KO[p.stem]})${josa(STEM_KO[p.stem], "은", "는").slice(1)} 내 일간 기준 ‘${tg}’${josa(tg, "이에요", "예요").slice(tg.length)}. ${TG_COPY[tg].flow}`,
@@ -299,10 +260,10 @@ export function computeDaily(chart: Chart, profileKey: string, y: number, m: num
   ];
   const basis = [
     { label: `천간 십신 · ${tg}`, effect: TG_COPY[tg].keyword },
-    { label: "오늘 기운과 내 사주", effect: tone > 0 ? "반가운 기운 (+)" : tone < 0 ? "넘치는 기운 (−)" : "보통" },
-    { label: "지지 합", effect: harmony.length ? `${harmony.join("·")} (+)` : "없음" },
-    { label: "지지 충", effect: clash.length ? `${clash.join("·")} (−)` : "없음" },
-    { label: "천을귀인 날", effect: guiin ? "해당 (+)" : "아님" },
+    { label: "오늘 기운과 내 사주", effect: fav >= 2 ? "반가운 기운" : fav < 0 ? "이미 넉넉한 기운" : "보통" },
+    { label: "지지 합", effect: harmony.length ? `${harmony.join("·")}` : "없음" },
+    { label: "지지 충", effect: clash.length ? `${clash.join("·")}` : "없음" },
+    { label: "천을귀인 날", effect: guiin ? "해당" : "아님" },
   ];
 
   let charm: CharmKind = CHARM_BY_ELEMENT[need];
@@ -322,12 +283,10 @@ export function computeDaily(chart: Chart, profileKey: string, y: number, m: num
     keyword: TG_COPY[tg].keyword,
     headline: TG_COPY[tg].headline,
     flow: TG_COPY[tg].flow,
-    total,
     basis,
     guiin,
     colors,
     detail,
-    scores,
     dos: [pick(rng, ELEMENT_DO[need]), TG_COPY[tg].do],
     donts: [TG_COPY[tg].dont, ELEMENT_DONT[need]],
     items: {

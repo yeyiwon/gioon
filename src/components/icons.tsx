@@ -13,41 +13,35 @@ const base = (size = 20, strokeWidth: number | string = 1.8): SVGProps<SVGSVGEle
   "aria-hidden": true,
 });
 
+/** 하단 메뉴 다섯: 24칸 안에서 그림 영역을 모두 17칸으로, 선은 1.6으로 맞춘다 */
 export const IconToday = ({ size, strokeWidth, ...p }: P) => (
   <svg {...base(size, strokeWidth)} {...p}>
-    <path d="M4 17h16" />
-    <path d="M7 17a5 5 0 0 1 10 0" />
-    <path d="M12 6.5V8.5M6.2 9.2l1.3 1.3M17.8 9.2l-1.3 1.3" />
+    <circle cx="12" cy="12" r="4.2" />
+    <path d="M12 3.5v1.7M12 18.8v1.7M3.5 12h1.7M18.8 12h1.7M6 6l1.2 1.2M16.8 16.8L18 18M6 18l1.2-1.2M16.8 7.2L18 6" />
   </svg>
 );
-export const IconPillars = ({ size, strokeWidth, ...p }: P) => (
+export const IconChart = ({ size, strokeWidth, ...p }: P) => (
   <svg {...base(size, strokeWidth)} {...p}>
-    <rect x="4" y="5" width="3" height="14" rx="1.5" />
-    <rect x="10.5" y="5" width="3" height="14" rx="1.5" />
-    <rect x="17" y="5" width="3" height="14" rx="1.5" />
+    <rect x="3.7" y="3.7" width="16.6" height="16.6" rx="3.4" />
+    <rect x="8.7" y="8.7" width="6.6" height="6.6" rx="1" />
+    <path d="M12 3.7v5M12 15.3v5M3.7 12h5M15.3 12h5" />
   </svg>
 );
-export const IconCalendar = ({ size, strokeWidth, ...p }: P) => (
+export const IconTies = ({ size, strokeWidth, ...p }: P) => (
   <svg {...base(size, strokeWidth)} {...p}>
-    <rect x="4" y="5.5" width="16" height="14" rx="3" />
-    <path d="M8 3.5v4M16 3.5v4M4 10h16" />
-    <circle cx="15.5" cy="14.5" r="1" fill="currentColor" stroke="none" />
+    <circle cx="8.9" cy="12" r="5.4" />
+    <circle cx="15.1" cy="12" r="5.4" />
   </svg>
 );
-export const IconShelf = ({ size, strokeWidth, ...p }: P) => (
+export const IconFlow = ({ size, strokeWidth, ...p }: P) => (
   <svg {...base(size, strokeWidth)} {...p}>
-    <path d="M4 4.5h16v15H4z" />
-    <path d="M4 12h16" />
-    <circle cx="8" cy="9.5" r="1.6" />
-    <path d="M13 10.5l1.5-3 1.5 3z" />
-    <rect x="7" y="14.5" width="3" height="3" rx="0.8" />
+    <path d="M3.5 7.4c2.8-2.6 5.7-2.6 8.5 0s5.7 2.6 8.5 0M3.5 12.4c2.8-2.6 5.7-2.6 8.5 0s5.7 2.6 8.5 0M3.5 17.4c2.8-2.6 5.7-2.6 8.5 0s5.7 2.6 8.5 0" />
   </svg>
 );
-export const IconSettings = ({ size, strokeWidth, ...p }: P) => (
+export const IconMe = ({ size, strokeWidth, ...p }: P) => (
   <svg {...base(size, strokeWidth)} {...p}>
-    <path d="M5 7h9M18 7h1M5 17h1M10 17h9" />
-    <circle cx="16" cy="7" r="2" />
-    <circle cx="8" cy="17" r="2" />
+    <circle cx="12" cy="8" r="4.2" />
+    <path d="M4.2 20.2c.7-4 3.8-6 7.8-6s7.1 2 7.8 6" />
   </svg>
 );
 export const IconChevron = ({ size, dir = "right", ...p }: P & { dir?: "left" | "right" | "down" | "up" }) => {

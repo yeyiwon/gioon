@@ -25,14 +25,22 @@ export function useToday() {
 
 export const profileKey = (p: Profile) => `${p.createdAt}`;
 
+const chartOf = (profile: Profile | null) => {
+  const chart = profile && computeChart(profile.birth);
+  return profile && chart ? { profile, chart, analysis: analyze(chart) } : null;
+};
+
 export function useChart() {
   const profile = useAppState((s) => s.profile);
-  return useMemo(() => {
-    if (!profile) return null;
-    const chart = computeChart(profile.birth);
-    if (!chart) return null;
-    return { profile, chart, analysis: analyze(chart) };
-  }, [profile]);
+  return useMemo(() => chartOf(profile), [profile]);
+}
+
+/** 저장한 인물의 사주. id가 없으면 나 */
+export function usePerson(id: string | null) {
+  const me = useChart();
+  const friend = useAppState((s) => s.friends?.find((f) => f.id === id));
+  const other = useMemo(() => (friend ? chartOf({ name: friend.name || "이름 없음", gender: friend.gender ?? "none", birth: friend.birth, createdAt: 0 }) : null), [friend]);
+  return friend ? other : me;
 }
 
 export function useFortune(date: string) {
